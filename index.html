@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101a16"><meta name="description" content="Explore a broad living landscape. Watch moss colonize soil, stone, and fallen timber.">
+<meta name="theme-color" content="#101a16"><meta name="description" content="Explore a broad living landscape. Watch irregular moss colonies spread across soil, stone, and fallen timber.">
 <title>Moss Garden — A Living Landscape</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="scene"></div>
-<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>A miniature ecosystem shaped by water, light, and time.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
+<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>Moss colonies expand through local growth and environmental conditions.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
 <section class="panel stats"><h2 class="panel-title">The living ground</h2>
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
@@ -56,6 +56,27 @@ function noise(x,z){let ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;fx=fx*
 function heightAt(x,z){let hills=1.8*Math.sin(x*.19)*Math.cos(z*.16)+1.1*Math.sin(z*.31+x*.11)+.55*Math.cos(x*.42-z*.27);let stream=Math.exp(-Math.pow((z-Math.sin(x*.15)*3)*.16,2))*2.8;return hills+noise(x*.28,z*.28)*1.1-stream}
 function idx(x,z){return z*(N+1)+x}
 for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let px=(x/N-.5)*W,pz=(z/N-.5)*W,i=idx(x,z),h=heightAt(px,pz);positions[i*3]=px;positions[i*3+1]=h;positions[i*3+2]=pz;let slope=Math.min(1,Math.abs(heightAt(px+.3,pz)-heightAt(px-.3,pz))+Math.abs(heightAt(px,pz+.3)-heightAt(px,pz-.3)));suitable[i]=Math.max(.08,1-slope*1.5);moist[i]=.58+noise(px*.09+50,pz*.09+50)*.22;cover[i]=Math.max(0,(noise(px*.23+8,pz*.23+4)-.58)*.12);let c=earth.clone().lerp(dryEarth,noise(px*.12,pz*.12)*.3);colors.set([c.r,c.g,c.b],i*3);if(x<N&&z<N){let a=idx(x,z),b=idx(x+1,z),c1=idx(x,z+1),d=idx(x+1,z+1);indices.push(a,c1,b,b,c1,d)}}
+// Start with irregular moss colonies. Each colony has a soft, broken edge.
+const colonies=[];
+for(let c=0;c<190;c++){
+  const cx=(hash(c*7.13,31.7)-.5)*W*.94;
+  const cz=(hash(c*19.31,83.2)-.5)*W*.94;
+  const radius=1.0+hash(c*3.7,12.4)*3.8;
+  colonies.push({x:cx,z:cz,r:radius,phase:hash(c*5.1,9.2)*Math.PI*2});
+}
+for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){
+  const i=idx(x,z),px=positions[i*3],pz=positions[i*3+2];
+  let colonyCover=0;
+  for(const c of colonies){
+    const dx=px-c.x,dz=pz-c.z,dist=Math.hypot(dx,dz);
+    if(dist<c.r*1.8){
+      const edge=1-dist/(c.r*1.8);
+      const broken=.58+.42*noise(px*2.7+c.phase,pz*2.7-c.phase);
+      colonyCover=Math.max(colonyCover,Math.pow(edge,1.35)*(.48+.38*noise(px*1.4+c.phase,pz*1.4))*broken);
+    }
+  }
+  cover[i]=Math.max(cover[i],colonyCover*suitable[i]);
+}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
 const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;ground.castShadow=true;scene.add(ground);
 const tuftGeo=new THREE.ConeGeometry(.09,.48,5);tuftGeo.translate(0,.16,0);const tuftMat=new THREE.MeshStandardMaterial({color:'#8aaa68',roughness:1});const tuftCount=60000,tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,tuftCount);tufts.castShadow=true;tufts.receiveShadow=true;scene.add(tufts);
@@ -86,9 +107,9 @@ for(let i=0;i<26;i++){
 const waterMat=new THREE.MeshStandardMaterial({color:'#648e91',roughness:.24,metalness:.05,transparent:true,opacity:.8});let waterPts=[];for(let i=0;i<=240;i++){let x=-W/2+i*W/240,z=Math.sin(x*.15)*3;waterPts.push(new THREE.Vector3(x,heightAt(x,z)+.05,z))}const waterGeo=new THREE.BufferGeometry().setFromPoints(waterPts);const waterLine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(waterPts),420,.55,10,false),waterMat);scene.add(waterLine);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-4.7;floor.receiveShadow=true;scene.add(floor);
 let rainfall=35,sunlight=42,temp=18,speed=1,paused=false,age=0,moisture=68,humidity=78,lastCoverage=0,growth=0,uiTimer=0;
-function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i];col.copy(earth).lerp(dryEarth,1-dry).lerp(mossA,Math.min(1,m*2.3)).lerp(mossB,Math.max(0,(m-.42)*1.7));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
+function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i];let mottling=.78+.22*noise(positions[i*3]*1.9+cover[i]*7,positions[i*3+2]*1.9);m*=mottling;col.copy(earth).lerp(dryEarth,1-dry).lerp(mossA,Math.min(1,m*3.1)).lerp(mossB,Math.max(0,(m-.3)*2.0));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
 function step(dt){let r=rainfall/100,s=sunlight/100,t=temp;let evap=(.0007+s*.002+Math.max(0,t-18)*.00008);let rainIn=r*.004;let target=.2+r*.72-s*.22;moisture=THREE.MathUtils.clamp(moisture+(rainIn-evap)*dt*5,5,100);humidity=THREE.MathUtils.clamp(humidity+((moisture*.72+rainfall*.35)/100*100-humidity)*dt*.035,12,100);age+=dt*.012;
-for(let i=0;i<verts;i++){moist[i]=THREE.MathUtils.clamp(moist[i]+(target-moist[i])*.0009*dt*60+(r*.002-evap*.5)*dt,0,1);let wet=Math.max(0,1-Math.abs(moist[i]-.68)/.68),thermal=Math.max(0,1-Math.abs(t-17)/25),light=Math.max(.12,1-s*.75),env=wet*thermal*light*suitable[i];let grow=.000055*env*dt*60;let competition=cover[i]*.000035*dt*60;cover[i]=THREE.MathUtils.clamp(cover[i]+grow*(1-cover[i])-competition,0,.96);if(cover[i]<.0001&&rand()<.000002*dt)cover[i]=.002}
+const nextCover=new Float32Array(verts);for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let i=idx(x,z);moist[i]=THREE.MathUtils.clamp(moist[i]+(target-moist[i])*.0009*dt*60+(r*.002-evap*.5)*dt,0,1);let wet=Math.max(0,1-Math.abs(moist[i]-.68)/.68),thermal=Math.max(0,1-Math.abs(t-17)/25),light=Math.max(.12,1-s*.75),env=wet*thermal*light*suitable[i];let neighbor=0,count=0;if(x>0){neighbor=Math.max(neighbor,cover[i-1]);count++}if(x<N){neighbor=Math.max(neighbor,cover[i+1]);count++}if(z>0){neighbor=Math.max(neighbor,cover[i-(N+1)]);count++}if(z<N){neighbor=Math.max(neighbor,cover[i+(N+1)]);count++}let edgeNoise=.72+.28*noise(positions[i*3]*1.8+age,positions[i*3+2]*1.8);let grow=.000045*env*dt*60;let spread=.00042*neighbor*env*edgeNoise*dt*60;let competition=cover[i]*.000025*dt*60;nextCover[i]=THREE.MathUtils.clamp(cover[i]+grow*(1-cover[i])+spread*(1-cover[i])-competition,0,.98)}cover.set(nextCover)
 let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;growth=(pct-lastCoverage)/Math.max(dt,.001)*.08;lastCoverage=pct;
 }
 function renderTufts(t){for(let i=0;i<tuftCount;i++){let d=tuftData[i],c=cover[d.vi],s=Math.max(0,(c-.12)*1.5)*d.scale;dummy.position.set(d.x,d.y-.04,d.z);dummy.rotation.set(Math.sin(t*.3+d.phase)*.12, d.phase,Math.cos(t*.25+d.phase)*.12);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix)}tufts.instanceMatrix.needsUpdate=true}
