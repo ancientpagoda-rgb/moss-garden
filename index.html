@@ -25,7 +25,7 @@
 <section class="panel stats"><h2 class="panel-title">The living ground</h2>
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
-<div class="metric"><span class="metric-label">Local humidity</span><span class="metric-value" id="humidity">78%</span></div><div class="bar"><span id="humidityBar"></span></div>
+<div class="metric"><span class="metric-label">Local humidity</span><span class="metric-value" id="humidity">78%</span></div><div class="bar"><span id="humidityBar"></span></div><div class="metric"><span class="metric-label">Surface water</span><span class="metric-value" id="surfaceWater">0.00 mm</span></div><div class="metric"><span class="metric-label">Suspended sediment</span><span class="metric-value" id="sedimentLoad">0.000 mm</span></div>
 <div class="metric"><span class="metric-label">Garden age</span><span class="metric-value" id="age">Day 001</span></div>
 <div class="metric"><span class="metric-label">Growth rate</span><span class="metric-value" id="growth">+0.0%</span></div></section>
 <section class="panel controls"><h2 class="panel-title">Climate controls</h2>
@@ -135,7 +135,7 @@ for(let i=0;i<26;i++){
 const waterMat=new THREE.MeshStandardMaterial({color:'#648eaa',roughness:.2,metalness:.04,transparent:true,opacity:.68,depthWrite:false});
 const waterDepth=new Float32Array(verts),waterDelta=new Float32Array(verts),sediment=new Float32Array(verts),sedimentDelta=new Float32Array(verts),waterSurface=new THREE.InstancedMesh(new THREE.PlaneGeometry(W/N*.96,W/N*.96),waterMat,verts);
 waterSurface.instanceMatrix.setUsage(THREE.DynamicDrawUsage);waterSurface.frustumCulled=false;scene.add(waterSurface);
-const waterDummy=new THREE.Object3D();
+const waterDummy=new THREE.Object3D(),waterBlue=new THREE.Color('#648eaa'),siltBrown=new THREE.Color('#80664b'),waterTint=new THREE.Color();
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-80;floor.receiveShadow=true;scene.add(floor);
 let rainfall=35,sunlight=42,temp=18,speed=1,paused=false,age=0,moisture=68,humidity=78,lastCoverage=0,growth=0,uiTimer=0;
 function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i];let mottling=.78+.22*noise(positions[i*3]*1.9+cover[i]*7,positions[i*3+2]*1.9);m*=mottling;col.copy(earth).lerp(dryEarth,1-dry).lerp(mossA,Math.min(1,m*3.1)).lerp(mossB,Math.max(0,(m-.3)*2.0));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
@@ -144,7 +144,7 @@ const nextCover=new Float32Array(verts);for(let z=0;z<=N;z++)for(let x=0;x<=N;x+
 let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;growth=(pct-lastCoverage)/Math.max(dt,.001)*.08;lastCoverage=pct;
 }
 function renderTufts(t){for(let i=0;i<tuftCount;i++){let d=tuftData[i],c=cover[d.vi],s=Math.max(0,(c-.12)*1.5)*d.scale;dummy.position.set(d.x,positions[d.vi*3+1]-.04,d.z);dummy.rotation.set(Math.sin(t*.3+d.phase)*.12, d.phase,Math.cos(t*.25+d.phase)*.12);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix)}tufts.instanceMatrix.needsUpdate=true}
-function ui(){let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;document.querySelector('#coverage').textContent=pct.toFixed(1)+'%';document.querySelector('#coverageBar').style.width=Math.min(100,pct*1.6)+'%';document.querySelector('#moisture').textContent=Math.round(moisture)+'%';document.querySelector('#moistureBar').style.width=moisture+'%';document.querySelector('#humidity').textContent=Math.round(humidity)+'%';document.querySelector('#humidityBar').style.width=humidity+'%';document.querySelector('#age').textContent='Day '+String(Math.floor(age)+1).padStart(3,'0');document.querySelector('#growth').textContent=(growth>=0?'+':'')+growth.toFixed(2)+'%';}
+function ui(){let total=0,waterTotal=0,sedimentTotal=0;for(let i=0;i<verts;i++){total+=cover[i];waterTotal+=waterDepth[i];sedimentTotal+=sediment[i]}let pct=total/verts*100;document.querySelector('#coverage').textContent=pct.toFixed(1)+'%';document.querySelector('#coverageBar').style.width=Math.min(100,pct*1.6)+'%';document.querySelector('#moisture').textContent=Math.round(moisture)+'%';document.querySelector('#moistureBar').style.width=moisture+'%';document.querySelector('#humidity').textContent=Math.round(humidity)+'%';document.querySelector('#humidityBar').style.width=humidity+'%';document.querySelector('#surfaceWater').textContent=(waterTotal/verts*1000).toFixed(2)+' mm';document.querySelector('#sedimentLoad').textContent=(sedimentTotal/verts*1000).toFixed(3)+' mm';document.querySelector('#age').textContent='Day '+String(Math.floor(age)+1).padStart(3,'0');document.querySelector('#growth').textContent=(growth>=0?'+':'')+growth.toFixed(2)+'%';}
 function notice(s){let n=document.querySelector('#note');n.textContent=s;n.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove('show'),2200)}
 for(let [id,key,suffix] of [['rain','rainfall','%'],['sun','sunlight','%'],['temp','temp','°C'],['speed','speed','×']])document.querySelector('#'+id).addEventListener('input',e=>{let v=+e.target.value;if(key==='speed')speed=v;else if(key==='rainfall')rainfall=v;else if(key==='sunlight')sunlight=v;else if(key==='temp')temp=v;document.querySelector('#'+id+'Val').textContent=v+suffix});
 document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'▶ Resume':'Ⅱ Pause';document.querySelector('#status').textContent=paused?'SIMULATION PAUSED':(realTerrainLoaded?'USGS 3DEP · LAWRENCE, KS':'PROCEDURAL FALLBACK')};
@@ -156,7 +156,7 @@ function updateWaterSurface(){
   const i=idx(x,z),d=waterDepth[i],h=positions[i*3+1];
   waterDummy.position.set(positions[i*3],h+Math.max(.025,d*.45),positions[i*3+2]);
   const visible=d>.001;
-  waterDummy.rotation.set(-Math.PI/2,0,0);waterDummy.scale.set(visible?1:0,visible?1:0,1);waterDummy.updateMatrix();waterSurface.setMatrixAt(i,waterDummy.matrix);
+  waterDummy.rotation.set(-Math.PI/2,0,0);waterDummy.scale.set(visible?1:0,visible?1:0,1);waterDummy.updateMatrix();waterSurface.setMatrixAt(i,waterDummy.matrix);const turbidity=THREE.MathUtils.clamp(sediment[i]*120,0,.9);waterTint.copy(waterBlue).lerp(siltBrown,turbidity);waterSurface.setColorAt(i,waterTint);
  }
  waterSurface.instanceMatrix.needsUpdate=true;
 }
