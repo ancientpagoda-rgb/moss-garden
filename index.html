@@ -11,6 +11,7 @@
 .top{position:fixed;top:0;left:0;right:0;padding:25px 30px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;background:linear-gradient(180deg,rgba(9,17,13,.68),transparent)}
 .brand{pointer-events:auto}.eyebrow,.mono,.metric-label,.control-label{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em;font-size:10px;color:#a7b99e}.brand h1{font:500 30px 'Playfair Display',serif;letter-spacing:.01em;margin:4px 0}.brand p{margin:0;color:#b1beb0;font-size:12px}.live{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:30px;background:rgba(13,25,18,.55);font:10px 'DM Mono',monospace;letter-spacing:.1em;color:#c5d4bd}.dot{width:7px;height:7px;border-radius:50%;background:#a9cf86;box-shadow:0 0 12px #a9cf86}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);border-radius:14px;box-shadow:0 14px 50px #0003}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-heading .panel-title{margin:0}.panel-toggle{flex:0 0 27px;width:27px;height:27px;padding:0;display:grid;place-items:center;font:18px 'DM Mono',monospace;line-height:1;border-radius:7px}.panel-content{margin-top:15px}.panel.collapsed{width:auto;min-width:0;padding:9px 11px}.panel.collapsed .panel-heading .panel-title{font-size:13px}.panel.collapsed .panel-content{display:none}.panel.collapsed .panel-toggle{font-size:16px}
 .stats{left:25px;top:145px;width:205px;padding:17px}.panel-title{font:500 16px 'Playfair Display',serif;margin:0 0 15px}.metric{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px}.metric-label{font-size:9px}.metric-value{font:16px 'DM Mono',monospace;color:#e2edda}.bar{height:3px;background:#35443a;border-radius:5px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#a8c58b;transition:width .4s}
 .controls{right:25px;top:145px;width:235px;padding:17px}.control{margin:14px 0}.control-head{display:flex;justify-content:space-between;margin-bottom:8px}.control-label{font-size:9px}.control-value{font:11px 'DM Mono',monospace;color:#d7e2d0}input[type=range]{width:100%;accent-color:#a8c58b;cursor:pointer}button{font:11px 'DM Sans',sans-serif;color:#e5eddf;background:#293b30;border:1px solid #52664f;border-radius:7px;padding:9px 12px;cursor:pointer;transition:.2s}button:hover{background:#3a5140;border-color:#8ba77c}button:focus-visible,input:focus-visible{outline:2px solid #c1dca8;outline-offset:3px}.buttons{display:flex;gap:7px;margin-top:16px}.buttons button{flex:1}.primary{background:#789667;color:#101a16;border-color:#91ad7d;font-weight:700}
 .bottom{position:fixed;left:25px;right:25px;bottom:22px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.hint{font-size:11px;color:#d0d9ca;text-shadow:0 1px 5px #000}.legend{display:flex;gap:15px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(13,25,18,.65);font:9px 'DM Mono',monospace;color:#b7c4b3}.key{display:flex;align-items:center;gap:6px}.swatch{width:7px;height:7px;border-radius:50%}
@@ -22,18 +23,18 @@
 <body>
 <div id="scene"></div>
 <header class="top"><div class="brand"><div class="eyebrow">World atlas · One continuous living planet</div><h1>Moss Garden</h1><p>One connected world of mountains, rivers, forests, deserts, ice, and moss.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
-<section class="panel stats"><h2 class="panel-title">The living ground</h2>
+<section class="panel stats" data-panel="stats"><div class="panel-heading"><h2 class="panel-title">The living ground</h2><button class="panel-toggle" type="button" aria-expanded="true" aria-label="Minimize living ground panel">−</button></div><div class="panel-content">
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
 <div class="metric"><span class="metric-label">Local humidity</span><span class="metric-value" id="humidity">78%</span></div><div class="bar"><span id="humidityBar"></span></div><div class="metric"><span class="metric-label">Surface water</span><span class="metric-value" id="surfaceWater">0.00 mm</span></div><div class="metric"><span class="metric-label">Suspended sediment</span><span class="metric-value" id="sedimentLoad">0.000 mm</span></div>
 <div class="metric"><span class="metric-label">Garden age</span><span class="metric-value" id="age">Day 001</span></div>
-<div class="metric"><span class="metric-label">Growth rate</span><span class="metric-value" id="growth">+0.0%</span></div></section>
-<section class="panel controls"><h2 class="panel-title">Climate controls</h2>
+<div class="metric"><span class="metric-label">Growth rate</span><span class="metric-value" id="growth">+0.0%</span></div></div></section>
+<section class="panel controls" data-panel="controls"><div class="panel-heading"><h2 class="panel-title">Climate controls</h2><button class="panel-toggle" type="button" aria-expanded="true" aria-label="Minimize climate controls">−</button></div><div class="panel-content">
 <div class="control"><div class="control-head"><label class="control-label" for="rain">Rainfall</label><span class="control-value" id="rainVal">35%</span></div><input id="rain" type="range" min="0" max="100" value="35"></div>
 <div class="control"><div class="control-head"><label class="control-label" for="sun">Sunlight</label><span class="control-value" id="sunVal">42%</span></div><input id="sun" type="range" min="0" max="100" value="42"></div>
 <div class="control"><div class="control-head"><label class="control-label" for="temp">Temperature</label><span class="control-value" id="tempVal">18°C</span></div><input id="temp" type="range" min="-5" max="35" value="18"></div>
 <div class="control"><div class="control-head"><label class="control-label" for="speed">Time speed</label><span class="control-value" id="speedVal">1×</span></div><input id="speed" type="range" min="0" max="20" value="1"></div>
-<div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div>
+<div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div></div>
 </section>
 <div class="note" id="note"></div>
 <footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer · Watch rain carve channels and move sediment</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Forest</span><span class="key"><i class="swatch" style="background:#b59a61"></i>Desert</span><span class="key"><i class="swatch" style="background:#c8d0c4"></i>Polar</span><span class="key"><i class="swatch" style="background:#638c91"></i>Ocean</span></div></footer>
@@ -42,6 +43,24 @@ import * as THREE from 'three';
 import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
+// Each information panel can be minimized independently.
+document.querySelectorAll('[data-panel]').forEach(panel=>{
+ const key='moss-garden-panel-'+panel.dataset.panel;
+ const toggle=panel.querySelector('.panel-toggle');
+ const setCollapsed=collapsed=>{
+  panel.classList.toggle('collapsed',collapsed);
+  toggle.textContent=collapsed?'+':'−';
+  toggle.setAttribute('aria-expanded',String(!collapsed));
+  toggle.setAttribute('aria-label',(collapsed?'Expand ':'Minimize ')+
+    (panel.dataset.panel==='stats'?'living ground panel':'climate controls'));
+ };
+ try{setCollapsed(sessionStorage.getItem(key)==='collapsed')}catch{setCollapsed(false)}
+ toggle.addEventListener('click',()=>{
+  const collapsed=!panel.classList.contains('collapsed');
+  setCollapsed(collapsed);
+  try{sessionStorage.setItem(key,collapsed?'collapsed':'expanded')}catch{}
+ });
+});
 const root=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
