@@ -105,8 +105,9 @@ for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){
   }
   cover[i]=Math.max(cover[i],colonyCover*suitable[i]);
 }
+const initialCover=cover.slice(),initialMoisture=moist.slice();
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
-const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;ground.castShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;ground.castShadow=true;scene.add(ground);const baseTerrain=positions.slice();
 const tuftGeo=new THREE.ConeGeometry(.09,.48,5);tuftGeo.translate(0,.16,0);const tuftMat=new THREE.MeshStandardMaterial({color:'#8aaa68',roughness:1});const tuftCount=60000,tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,tuftCount);tufts.castShadow=true;tufts.receiveShadow=true;scene.add(tufts);
 const dummy=new THREE.Object3D(),tuftData=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<tuftCount;i++){let x=(rand()-.5)*W*.97,z=(rand()-.5)*W*.97,y=heightAt(x,z);let ix=Math.round((x/W+.5)*N),iz=Math.round((z/W+.5)*N),vi=idx(THREE.MathUtils.clamp(ix,0,N),THREE.MathUtils.clamp(iz,0,N));let scale=.35+rand()*.9;tuftData.push({x,z,y,vi,scale,phase:rand()*6.28});dummy.position.set(x,y-.3,z);dummy.scale.setScalar(0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);tufts.setColorAt(i,new THREE.Color().setHSL(.22+rand()*.08,.24+rand()*.25,.35+rand()*.17))}
@@ -148,8 +149,8 @@ function ui(){let total=0,waterTotal=0,sedimentTotal=0;for(let i=0;i<verts;i++){
 function notice(s){let n=document.querySelector('#note');n.textContent=s;n.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove('show'),2200)}
 for(let [id,key,suffix] of [['rain','rainfall','%'],['sun','sunlight','%'],['temp','temp','°C'],['speed','speed','×']])document.querySelector('#'+id).addEventListener('input',e=>{let v=+e.target.value;if(key==='speed')speed=v;else if(key==='rainfall')rainfall=v;else if(key==='sunlight')sunlight=v;else if(key==='temp')temp=v;document.querySelector('#'+id+'Val').textContent=v+suffix});
 document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'▶ Resume':'Ⅱ Pause';document.querySelector('#status').textContent=paused?'SIMULATION PAUSED':(realTerrainLoaded?'USGS 3DEP · LAWRENCE, KS':'PROCEDURAL FALLBACK')};
-document.querySelector('#rainNow').onclick=()=>{moisture=Math.min(100,moisture+18);humidity=Math.min(100,humidity+12);for(let i=0;i<moist.length;i++)moist[i]=Math.min(1,moist[i]+.12);notice('A gentle shower passes over the garden.')};
-document.querySelector('#reset').onclick=()=>{age=0;moisture=68;humidity=78;for(let i=0;i<verts;i++)cover[i]=Math.max(0,(noise(positions[i*3]*.23+8,positions[i*3+2]*.23+4)-.58)*.12);lastCoverage=0;updateColors();notice('The garden returns to its first day.')};
+document.querySelector('#rainNow').onclick=()=>{moisture=Math.min(100,moisture+18);humidity=Math.min(100,humidity+12);for(let i=0;i<moist.length;i++){moist[i]=Math.min(1,moist[i]+.12);waterDepth[i]+=.003}notice('A gentle shower passes over the garden.')};
+document.querySelector('#reset').onclick=()=>{age=0;moisture=68;humidity=78;positions.set(baseTerrain);cover.set(initialCover);moist.set(initialMoisture);waterDepth.fill(0);waterDelta.fill(0);sediment.fill(0);sedimentDelta.fill(0);geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();ground.geometry.computeBoundingSphere();lastCoverage=0;updateColors();renderTufts(elapsed);updateWaterSurface();notice('The garden returns to its first day.')};
 // Rainfall-driven surface water, sediment transport, erosion, and deposition.
 function updateWaterSurface(){
  for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){
@@ -158,7 +159,7 @@ function updateWaterSurface(){
   const visible=d>.001;
   waterDummy.rotation.set(-Math.PI/2,0,0);waterDummy.scale.set(visible?1:0,visible?1:0,1);waterDummy.updateMatrix();waterSurface.setMatrixAt(i,waterDummy.matrix);const turbidity=THREE.MathUtils.clamp(sediment[i]*120,0,.9);waterTint.copy(waterBlue).lerp(siltBrown,turbidity);waterSurface.setColorAt(i,waterTint);
  }
- waterSurface.instanceMatrix.needsUpdate=true;
+ waterSurface.instanceMatrix.needsUpdate=true;if(waterSurface.instanceColor)waterSurface.instanceColor.needsUpdate=true;
 }
 let hydroClock=0;
 function hydrology(dt){
