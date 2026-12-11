@@ -99,7 +99,7 @@ function biomeColorAt(x,z,h){
 }
 async function loadRealTerrain(){
  try{
-  const url='https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-95.2415%2C38.9650%2C-95.2291%2C38.9750&bboxSR=4326&imageSR=4326&size=221%2C221&format=tiff&pixelType=F32&interpolation=RSP_Bilinear&f=image';
+  const url='https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-95.2415%2C38.9650%2C-95.2291%2C38.9750&bboxSR=4326&imageSR=4326&size=301%2C301&format=tiff&pixelType=F32&interpolation=RSP_Bilinear&f=image';
   const response=await fetch(url);if(!response.ok)throw new Error('USGS request failed: '+response.status);
   const tif=await fromArrayBuffer(await response.arrayBuffer()),image=await tif.getImage();
   const raster=await image.readRasters({width:N+1,height:N+1,interleave:true});
