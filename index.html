@@ -64,11 +64,11 @@ document.querySelectorAll('[data-panel]').forEach(panel=>{
 const root=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#9aab9a');scene.fog=new THREE.FogExp2('#9aab9a',.0009);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a9c5d2');scene.fog=new THREE.FogExp2('#a9c5d2',.00016);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,12000);camera.position.set(1550,1120,1700);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,8,0);orbit.enableDamping=true;orbit.autoRotate=false;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=35;orbit.maxDistance=6500;
-scene.add(new THREE.HemisphereLight('#e1ead5','#45483b',2.0));
-const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-1900;sunLight.shadow.camera.right=1900;sunLight.shadow.camera.top=1900;sunLight.shadow.camera.bottom=-1900;scene.add(sunLight);
+scene.add(new THREE.HemisphereLight('#e8f3ff','#555344',2.25));
+const sunLight=new THREE.DirectionalLight('#fff3dc',3.0);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-1900;sunLight.shadow.camera.right=1900;sunLight.shadow.camera.top=1900;sunLight.shadow.camera.bottom=-1900;scene.add(sunLight);
 const fill=new THREE.DirectionalLight('#a8c8bf',.7);fill.position.set(20,15,-20);scene.add(fill);
 const W=3600,N=300,verts=(N+1)*(N+1),positions=new Float32Array(verts*3),colors=new Float32Array(verts*3),cover=new Float32Array(verts),moist=new Float32Array(verts),suitable=new Float32Array(verts),normals=new Float32Array(verts*3),indices=[];
 const earth=new THREE.Color('#665b49'),dryEarth=new THREE.Color('#81735b'),mossA=new THREE.Color('#587b43'),mossB=new THREE.Color('#91a966'),stone=new THREE.Color('#77796b');
