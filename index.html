@@ -12,7 +12,7 @@
 .brand{pointer-events:auto}.eyebrow,.mono,.metric-label,.control-label{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em;font-size:10px;color:#a7b99e}.brand h1{font:500 30px 'Playfair Display',serif;letter-spacing:.01em;margin:4px 0}.brand p{margin:0;color:#b1beb0;font-size:12px}.live{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line);border-radius:30px;background:rgba(13,25,18,.55);font:10px 'DM Mono',monospace;letter-spacing:.1em;color:#c5d4bd}.dot{width:7px;height:7px;border-radius:50%;background:#a9cf86;box-shadow:0 0 12px #a9cf86}
 .panel{position:fixed;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);border-radius:14px;box-shadow:0 14px 50px #0003}
 .stats{left:25px;top:145px;width:205px;padding:17px}.panel-title{font:500 16px 'Playfair Display',serif;margin:0 0 15px}.metric{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 6px}.metric-label{font-size:9px}.metric-value{font:16px 'DM Mono',monospace;color:#e2edda}.bar{height:3px;background:#35443a;border-radius:5px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:#a8c58b;transition:width .4s}
-.controls{right:25px;top:145px;width:235px;padding:17px}.control{margin:14px 0}.control-head{display:flex;justify-content:space-between;margin-bottom:8px}.control-label{font-size:9px}.control-value{font:11px 'DM Mono',monospace;color:#d7e2d0}input[type=range]{width:100%;accent-color:#a8c58b;cursor:pointer}button{font:11px 'DM Sans',sans-serif;color:#e5eddf;background:#293b30;border:1px solid #52664f;border-radius:7px;padding:9px 12px;cursor:pointer;transition:.2s}button:hover{background:#3a5140;border-color:#8ba77c}button:focus-visible,input:focus-visible{outline:2px solid #c1dca8;outline-offset:3px}.buttons{display:flex;gap:7px;margin-top:16px}.buttons button{flex:1}.primary{background:#789667;color:#101a16;border-color:#91ad7d;font-weight:700}
+.controls{right:25px;top:145px;width:235px;padding:17px}.control{margin:14px 0}.control-head{display:flex;justify-content:space-between;margin-bottom:8px}.control-label{font-size:9px}.control-value{font:11px 'DM Mono',monospace;color:#d7e2d0}input[type=range]{width:100%;accent-color:#a8c58b;cursor:pointer}button{font:11px 'DM Sans',sans-serif;color:#e5eddf;background:#293b30;border:1px solid #52664f;border-radius:7px;padding:9px 12px;cursor:pointer;transition:.2s}button:hover{background:#3a5140;border-color:#8ba77c}.tool.active{background:#789667;color:#101a16;border-color:#a8c58b;font-weight:700}.terrainTools{border-top:1px solid var(--line);margin-top:14px;padding-top:2px}.terrainTools .buttons{margin-top:7px}.terrainTools .buttons button{padding:7px 5px;font-size:10px}button:focus-visible,input:focus-visible{outline:2px solid #c1dca8;outline-offset:3px}.buttons{display:flex;gap:7px;margin-top:16px}.buttons button{flex:1}.primary{background:#789667;color:#101a16;border-color:#91ad7d;font-weight:700}
 .bottom{position:fixed;left:25px;right:25px;bottom:22px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.hint{font-size:11px;color:#d0d9ca;text-shadow:0 1px 5px #000}.legend{display:flex;gap:15px;padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(13,25,18,.65);font:9px 'DM Mono',monospace;color:#b7c4b3}.key{display:flex;align-items:center;gap:6px}.swatch{width:7px;height:7px;border-radius:50%}
 .note{position:fixed;left:50%;top:22px;transform:translateX(-50%);font:10px 'DM Mono',monospace;color:#b8c8b2;opacity:0;transition:opacity .4s;pointer-events:none}.note.show{opacity:1}
 @media(max-width:700px){.top{padding:17px}.brand h1{font-size:25px}.live{font-size:8px;padding:7px}.stats{left:12px;top:auto;bottom:95px;width:calc(50% - 18px);padding:12px}.controls{right:12px;top:auto;bottom:95px;width:calc(50% - 18px);padding:12px}.panel-title{font-size:14px;margin-bottom:9px}.metric{margin:8px 0 4px}.control{margin:9px 0}.buttons{margin-top:10px}.buttons button{padding:8px 5px;font-size:10px}.bottom{left:12px;right:12px;bottom:12px}.hint{display:none}.legend{margin-left:auto}.stats .metric-label,.controls .control-label{font-size:8px}}
@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="scene"></div>
-<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>Moss colonies expand through local growth and environmental conditions.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
+<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>Sculpt a living landscape. Shape the terrain and watch moss respond.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
 <section class="panel stats"><h2 class="panel-title">The living ground</h2>
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
@@ -33,9 +33,15 @@
 <div class="control"><div class="control-head"><label class="control-label" for="sun">Sunlight</label><span class="control-value" id="sunVal">42%</span></div><input id="sun" type="range" min="0" max="100" value="42"></div>
 <div class="control"><div class="control-head"><label class="control-label" for="temp">Temperature</label><span class="control-value" id="tempVal">18°C</span></div><input id="temp" type="range" min="-5" max="35" value="18"></div>
 <div class="control"><div class="control-head"><label class="control-label" for="speed">Time speed</label><span class="control-value" id="speedVal">1×</span></div><input id="speed" type="range" min="0" max="20" value="1"></div>
-<div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div></section>
+<div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div>
+<div class="terrainTools"><div class="control-head" style="margin-top:17px"><span class="control-label">Terrain sculpting</span><span class="control-value" id="toolVal">Explore</span></div>
+<div class="buttons"><button class="tool active" data-tool="explore">Explore</button><button class="tool" data-tool="raise">Raise</button><button class="tool" data-tool="lower">Lower</button></div>
+<div class="buttons"><button class="tool" data-tool="smooth">Smooth</button><button class="tool" data-tool="flatten">Flatten</button></div>
+<div class="control"><div class="control-head"><label class="control-label" for="brush">Brush size</label><span class="control-value" id="brushVal">5 m</span></div><input id="brush" type="range" min="2" max="14" value="5"></div>
+<div class="control"><div class="control-head"><label class="control-label" for="strength">Brush strength</label><span class="control-value" id="strengthVal">0.8 m</span></div><input id="strength" type="range" min="1" max="20" value="8"></div>
+<div class="mono" style="font-size:9px;line-height:1.6;color:#9eafa1">Select a tool, then click or drag on the ground.</div></div></section>
 <div class="note" id="note"></div>
-<footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer · Double-click to refocus</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Moss</span><span class="key"><i class="swatch" style="background:#665b48"></i>Earth</span><span class="key"><i class="swatch" style="background:#638c91"></i>Water</span></div></footer>
+<footer class="bottom"><div class="hint">Choose a terrain tool to sculpt · Explore mode rotates the camera</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Moss</span><span class="key"><i class="swatch" style="background:#665b48"></i>Earth</span><span class="key"><i class="swatch" style="background:#638c91"></i>Water</span></div></footer>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -112,13 +118,46 @@ function step(dt){let r=rainfall/100,s=sunlight/100,t=temp;let evap=(.0007+s*.00
 const nextCover=new Float32Array(verts);for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let i=idx(x,z);moist[i]=THREE.MathUtils.clamp(moist[i]+(target-moist[i])*.0009*dt*60+(r*.002-evap*.5)*dt,0,1);let wet=Math.max(0,1-Math.abs(moist[i]-.68)/.68),thermal=Math.max(0,1-Math.abs(t-17)/25),light=Math.max(.12,1-s*.75),env=wet*thermal*light*suitable[i];let neighbor=0,count=0;if(x>0){neighbor=Math.max(neighbor,cover[i-1]);count++}if(x<N){neighbor=Math.max(neighbor,cover[i+1]);count++}if(z>0){neighbor=Math.max(neighbor,cover[i-(N+1)]);count++}if(z<N){neighbor=Math.max(neighbor,cover[i+(N+1)]);count++}let edgeNoise=.72+.28*noise(positions[i*3]*1.8+age,positions[i*3+2]*1.8);let grow=.000045*env*dt*60;let spread=.00042*neighbor*env*edgeNoise*dt*60;let competition=cover[i]*.000025*dt*60;nextCover[i]=THREE.MathUtils.clamp(cover[i]+grow*(1-cover[i])+spread*(1-cover[i])-competition,0,.98)}cover.set(nextCover)
 let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;growth=(pct-lastCoverage)/Math.max(dt,.001)*.08;lastCoverage=pct;
 }
-function renderTufts(t){for(let i=0;i<tuftCount;i++){let d=tuftData[i],c=cover[d.vi],s=Math.max(0,(c-.12)*1.5)*d.scale;dummy.position.set(d.x,d.y-.04,d.z);dummy.rotation.set(Math.sin(t*.3+d.phase)*.12, d.phase,Math.cos(t*.25+d.phase)*.12);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix)}tufts.instanceMatrix.needsUpdate=true}
+function renderTufts(t){for(let i=0;i<tuftCount;i++){let d=tuftData[i],c=cover[d.vi],s=Math.max(0,(c-.12)*1.5)*d.scale;dummy.position.set(d.x,positions[d.vi*3+1]-.04,d.z);dummy.rotation.set(Math.sin(t*.3+d.phase)*.12, d.phase,Math.cos(t*.25+d.phase)*.12);dummy.scale.set(s,s,s);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix)}tufts.instanceMatrix.needsUpdate=true}
 function ui(){let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;document.querySelector('#coverage').textContent=pct.toFixed(1)+'%';document.querySelector('#coverageBar').style.width=Math.min(100,pct*1.6)+'%';document.querySelector('#moisture').textContent=Math.round(moisture)+'%';document.querySelector('#moistureBar').style.width=moisture+'%';document.querySelector('#humidity').textContent=Math.round(humidity)+'%';document.querySelector('#humidityBar').style.width=humidity+'%';document.querySelector('#age').textContent='Day '+String(Math.floor(age)+1).padStart(3,'0');document.querySelector('#growth').textContent=(growth>=0?'+':'')+growth.toFixed(2)+'%';}
 function notice(s){let n=document.querySelector('#note');n.textContent=s;n.classList.add('show');clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.classList.remove('show'),2200)}
 for(let [id,key,suffix] of [['rain','rainfall','%'],['sun','sunlight','%'],['temp','temp','°C'],['speed','speed','×']])document.querySelector('#'+id).addEventListener('input',e=>{let v=+e.target.value;if(key==='speed')speed=v;else if(key==='rainfall')rainfall=v;else if(key==='sunlight')sunlight=v;else if(key==='temp')temp=v;document.querySelector('#'+id+'Val').textContent=v+suffix});
 document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelector('#pause').textContent=paused?'▶ Resume':'Ⅱ Pause';document.querySelector('#status').textContent=paused?'SIMULATION PAUSED':'ECOSYSTEM ACTIVE'};
 document.querySelector('#rainNow').onclick=()=>{moisture=Math.min(100,moisture+18);humidity=Math.min(100,humidity+12);for(let i=0;i<moist.length;i++)moist[i]=Math.min(1,moist[i]+.12);notice('A gentle shower passes over the garden.')};
 document.querySelector('#reset').onclick=()=>{age=0;moisture=68;humidity=78;for(let i=0;i<verts;i++)cover[i]=Math.max(0,(noise(positions[i*3]*.23+8,positions[i*3+2]*.23+4)-.58)*.12);lastCoverage=0;updateColors();notice('The garden returns to its first day.')};
+// Interactive terrain sculpting. The height field remains a real Three.js mesh.
+let terrainTool='explore',brushRadius=5,brushStrength=.8,paintDown=false,flattenHeight=0;
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+const brushEl=document.querySelector('#brush'),strengthEl=document.querySelector('#strength');
+brushEl.addEventListener('input',e=>{brushRadius=+e.target.value;document.querySelector('#brushVal').textContent=brushRadius+' m'});
+strengthEl.addEventListener('input',e=>{brushStrength=+e.target.value/10;document.querySelector('#strengthVal').textContent=brushStrength.toFixed(1)+' m'});
+document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>{
+ terrainTool=b.dataset.tool;document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelector('#toolVal').textContent=terrainTool[0].toUpperCase()+terrainTool.slice(1);
+ orbit.enabled=terrainTool==='explore';renderer.domElement.style.cursor=terrainTool==='explore'?'grab':'crosshair';
+}));
+function sculptAt(clientX,clientY){
+ pointer.x=clientX/innerWidth*2-1;pointer.y=-(clientY/innerHeight)*2+1;
+ raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(ground,false)[0];if(!hit)return;
+ const cx=hit.point.x,cz=hit.point.z;
+ if(terrainTool==='flatten')flattenHeight=hit.point.y;
+ for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){
+  const i=idx(x,z),dx=positions[i*3]-cx,dz=positions[i*3+2]-cz,d=Math.hypot(dx,dz);
+  if(d>brushRadius)continue;
+  const falloff=Math.pow(1-d/brushRadius,2);
+  if(terrainTool==='raise')positions[i*3+1]+=brushStrength*.12*falloff;
+  else if(terrainTool==='lower')positions[i*3+1]-=brushStrength*.12*falloff;
+  else if(terrainTool==='flatten')positions[i*3+1]+=(flattenHeight-positions[i*3+1])*Math.min(.35,brushStrength*.08*falloff);
+  else if(terrainTool==='smooth'){
+   let sum=0,count=0;for(let oz=-1;oz<=1;oz++)for(let ox=-1;ox<=1;ox++){let xx=x+ox,zz=z+oz;if(xx>=0&&xx<=N&&zz>=0&&zz<=N){sum+=positions[idx(xx,zz)*3+1];count++}}
+   const avg=sum/count;positions[i*3+1]+=(avg-positions[i*3+1])*Math.min(.5,brushStrength*.1*falloff);
+  }
+ }
+ geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();ground.geometry.computeBoundingSphere();
+}
+renderer.domElement.addEventListener('pointerdown',e=>{if(terrainTool==='explore')return;paintDown=true;orbit.enabled=false;sculptAt(e.clientX,e.clientY)});
+renderer.domElement.addEventListener('pointermove',e=>{if(paintDown)sculptAt(e.clientX,e.clientY)});
+addEventListener('pointerup',()=>{if(paintDown){paintDown=false;orbit.enabled=terrainTool==='explore';updateColors();renderTufts(elapsed);notice('Terrain reshaped. Moss will adapt to the new slopes.')}});
 let clock=new THREE.Clock(),elapsed=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);elapsed+=dt;if(!paused&&speed>0){step(dt*speed);if(elapsed>1.2){updateColors();renderTufts(elapsed);ui();elapsed=0}}orbit.update();renderer.render(scene,camera)}updateColors();renderTufts(0);ui();animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script>
