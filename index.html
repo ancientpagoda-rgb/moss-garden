@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101a16"><meta name="description" content="A small living world. Watch moss colonize a procedural landscape.">
+<meta name="theme-color" content="#101a16"><meta name="description" content="Explore a broad living landscape. Watch moss colonize soil, stone, and fallen timber.">
 <title>Moss Garden — A Living Landscape</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="scene"></div>
-<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>An experiment in slow growth.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
+<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>A miniature ecosystem shaped by water, light, and time.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
 <section class="panel stats"><h2 class="panel-title">The living ground</h2>
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
@@ -35,7 +35,7 @@
 <div class="control"><div class="control-head"><label class="control-label" for="speed">Time speed</label><span class="control-value" id="speedVal">1×</span></div><input id="speed" type="range" min="0" max="20" value="1"></div>
 <div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div></section>
 <div class="note" id="note"></div>
-<footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Moss</span><span class="key"><i class="swatch" style="background:#665b48"></i>Earth</span><span class="key"><i class="swatch" style="background:#638c91"></i>Water</span></div></footer>
+<footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer · Double-click to refocus</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Moss</span><span class="key"><i class="swatch" style="background:#665b48"></i>Earth</span><span class="key"><i class="swatch" style="background:#638c91"></i>Water</span></div></footer>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -43,13 +43,13 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const root=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#9aab9a');scene.fog=new THREE.FogExp2('#9aab9a',.012);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,300);camera.position.set(28,24,34);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,2,0);orbit.enableDamping=true;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=12;orbit.maxDistance=85;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#9aab9a');scene.fog=new THREE.FogExp2('#9aab9a',.006);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,300);camera.position.set(75,48,82);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1,0);orbit.enableDamping=true;orbit.autoRotate=false;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=12;orbit.maxDistance=220;
 scene.add(new THREE.HemisphereLight('#e1ead5','#45483b',2.0));
-const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-35;sunLight.shadow.camera.right=35;sunLight.shadow.camera.top=35;sunLight.shadow.camera.bottom=-35;scene.add(sunLight);
+const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-75;sunLight.shadow.camera.right=75;sunLight.shadow.camera.top=75;sunLight.shadow.camera.bottom=-75;scene.add(sunLight);
 const fill=new THREE.DirectionalLight('#a8c8bf',.7);fill.position.set(20,15,-20);scene.add(fill);
-const W=42,N=150,verts=(N+1)*(N+1),positions=new Float32Array(verts*3),colors=new Float32Array(verts*3),cover=new Float32Array(verts),moist=new Float32Array(verts),suitable=new Float32Array(verts),normals=new Float32Array(verts*3),indices=[];
+const W=110,N=220,verts=(N+1)*(N+1),positions=new Float32Array(verts*3),colors=new Float32Array(verts*3),cover=new Float32Array(verts),moist=new Float32Array(verts),suitable=new Float32Array(verts),normals=new Float32Array(verts*3),indices=[];
 const earth=new THREE.Color('#665b49'),dryEarth=new THREE.Color('#81735b'),mossA=new THREE.Color('#587b43'),mossB=new THREE.Color('#91a966'),stone=new THREE.Color('#77796b');
 function hash(x,z){let n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)}
 function noise(x,z){let ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);return THREE.MathUtils.lerp(THREE.MathUtils.lerp(hash(ix,iz),hash(ix+1,iz),fx),THREE.MathUtils.lerp(hash(ix,iz+1),hash(ix+1,iz+1),fx),fz)}
@@ -58,15 +58,33 @@ function idx(x,z){return z*(N+1)+x}
 for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let px=(x/N-.5)*W,pz=(z/N-.5)*W,i=idx(x,z),h=heightAt(px,pz);positions[i*3]=px;positions[i*3+1]=h;positions[i*3+2]=pz;let slope=Math.min(1,Math.abs(heightAt(px+.3,pz)-heightAt(px-.3,pz))+Math.abs(heightAt(px,pz+.3)-heightAt(px,pz-.3)));suitable[i]=Math.max(.08,1-slope*1.5);moist[i]=.58+noise(px*.09+50,pz*.09+50)*.22;cover[i]=Math.max(0,(noise(px*.23+8,pz*.23+4)-.58)*.12);let c=earth.clone().lerp(dryEarth,noise(px*.12,pz*.12)*.3);colors.set([c.r,c.g,c.b],i*3);if(x<N&&z<N){let a=idx(x,z),b=idx(x+1,z),c1=idx(x,z+1),d=idx(x+1,z+1);indices.push(a,c1,b,b,c1,d)}}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
 const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));ground.receiveShadow=true;ground.castShadow=true;scene.add(ground);
-const tuftGeo=new THREE.ConeGeometry(.065,.34,4);tuftGeo.translate(0,.16,0);const tuftMat=new THREE.MeshStandardMaterial({color:'#8aaa68',roughness:1});const tuftCount=18000,tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,tuftCount);tufts.castShadow=true;tufts.receiveShadow=true;scene.add(tufts);
+const tuftGeo=new THREE.ConeGeometry(.09,.48,5);tuftGeo.translate(0,.16,0);const tuftMat=new THREE.MeshStandardMaterial({color:'#8aaa68',roughness:1});const tuftCount=60000,tufts=new THREE.InstancedMesh(tuftGeo,tuftMat,tuftCount);tufts.castShadow=true;tufts.receiveShadow=true;scene.add(tufts);
 const dummy=new THREE.Object3D(),tuftData=[];let seed=13;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<tuftCount;i++){let x=(rand()-.5)*W*.97,z=(rand()-.5)*W*.97,y=heightAt(x,z);let ix=Math.round((x/W+.5)*N),iz=Math.round((z/W+.5)*N),vi=idx(THREE.MathUtils.clamp(ix,0,N),THREE.MathUtils.clamp(iz,0,N));let scale=.35+rand()*.9;tuftData.push({x,z,y,vi,scale,phase:rand()*6.28});dummy.position.set(x,y-.3,z);dummy.scale.setScalar(0);dummy.updateMatrix();tufts.setMatrixAt(i,dummy.matrix);tufts.setColorAt(i,new THREE.Color().setHSL(.22+rand()*.08,.24+rand()*.25,.35+rand()*.17))}
 tufts.instanceMatrix.needsUpdate=true;
-const rockMat=new THREE.MeshStandardMaterial({color:'#77786c',roughness:1});for(let i=0;i<90;i++){let x=(rand()-.5)*W*.9,z=(rand()-.5)*W*.9,y=heightAt(x,z),s=.25+rand()*1.15;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),rockMat);rock.position.set(x,y+s*.25,z);rock.scale.set(1+rand(),.55+rand()*.5,.8+rand()*.7);rock.rotation.set(rand(),rand()*6,rand());rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}
+const rockMat=new THREE.MeshStandardMaterial({color:'#77786c',roughness:1});for(let i=0;i<320;i++){let x=(rand()-.5)*W*.9,z=(rand()-.5)*W*.9,y=heightAt(x,z),s=.25+rand()*1.15;let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(s,1),rockMat);rock.position.set(x,y+s*.25,z);rock.scale.set(1+rand(),.55+rand()*.5,.8+rand()*.7);rock.rotation.set(rand(),rand()*6,rand());rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}
 const trunkMat=new THREE.MeshStandardMaterial({color:'#51483a',roughness:1}),leafMats=['#526e49','#6d8455','#849568'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
-for(let i=0;i<32;i++){let x=(rand()-.5)*W*1.4,z=(rand()-.5)*W*1.4;if(Math.abs(x)<W*.42&&Math.abs(z)<W*.42)continue;let y=heightAt(THREE.MathUtils.clamp(x,-W/2,W/2),THREE.MathUtils.clamp(z,-W/2,W/2)),h=3+rand()*5;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.24,h,7),trunkMat);trunk.position.set(x,y+h/2,z);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+rand()*1.5,1),leafMats[i%3]);crown.position.set(x,y+h+1,z);crown.scale.y=1.25;crown.castShadow=true;scene.add(crown)}
-const waterMat=new THREE.MeshStandardMaterial({color:'#648e91',roughness:.24,metalness:.05,transparent:true,opacity:.8});let waterPts=[];for(let i=0;i<=100;i++){let x=-W/2+i*W/100,z=Math.sin(x*.15)*3;waterPts.push(new THREE.Vector3(x,heightAt(x,z)+.05,z))}const waterGeo=new THREE.BufferGeometry().setFromPoints(waterPts);const waterLine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(waterPts),180,.28,8,false),waterMat);scene.add(waterLine);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-4.7;floor.receiveShadow=true;scene.add(floor);
+for(let i=0;i<110;i++){let x=(rand()-.5)*W*1.4,z=(rand()-.5)*W*1.4;if(Math.abs(x)<W*.42&&Math.abs(z)<W*.42)continue;let y=heightAt(THREE.MathUtils.clamp(x,-W/2,W/2),THREE.MathUtils.clamp(z,-W/2,W/2)),h=3+rand()*5;let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.24,h,7),trunkMat);trunk.position.set(x,y+h/2,z);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.7+rand()*1.5,1),leafMats[i%3]);crown.position.set(x,y+h+1,z);crown.scale.y=1.25;crown.castShadow=true;scene.add(crown)}
+
+// Fallen timber adds sheltered, damp surfaces for moss colonisation.
+const logMat=new THREE.MeshStandardMaterial({color:'#554638',roughness:1});
+const logEndMat=new THREE.MeshStandardMaterial({color:'#92785a',roughness:1});
+for(let i=0;i<26;i++){
+  let x=(rand()-.5)*W*.88,z=(rand()-.5)*W*.88,len=3+rand()*9;
+  let dx=Math.cos(rand()*Math.PI*2)*len,dz=Math.sin(rand()*Math.PI*2)*len;
+  let y=heightAt(x,z)+.22;
+  const log=new THREE.Mesh(new THREE.CylinderGeometry(.22+rand()*.2,.28+rand()*.22,len,9,1),logMat);
+  log.position.set(x+dx*.5,y,z+dz*.5);
+  log.rotation.set((rand()-.5)*.18,0,Math.atan2(dx,dz));
+  log.castShadow=true;log.receiveShadow=true;scene.add(log);
+  for(const side of [-1,1]){
+    const end=new THREE.Mesh(new THREE.CircleGeometry(.22,9),logEndMat);
+    end.position.set(x+(side*.5)*dx,y,z+(side*.5)*dz);
+    end.rotation.set(-Math.PI/2,0,0);scene.add(end);
+  }
+}
+const waterMat=new THREE.MeshStandardMaterial({color:'#648e91',roughness:.24,metalness:.05,transparent:true,opacity:.8});let waterPts=[];for(let i=0;i<=240;i++){let x=-W/2+i*W/240,z=Math.sin(x*.15)*3;waterPts.push(new THREE.Vector3(x,heightAt(x,z)+.05,z))}const waterGeo=new THREE.BufferGeometry().setFromPoints(waterPts);const waterLine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(waterPts),420,.55,10,false),waterMat);scene.add(waterLine);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-4.7;floor.receiveShadow=true;scene.add(floor);
 let rainfall=35,sunlight=42,temp=18,speed=1,paused=false,age=0,moisture=68,humidity=78,lastCoverage=0,growth=0,uiTimer=0;
 function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i];col.copy(earth).lerp(dryEarth,1-dry).lerp(mossA,Math.min(1,m*2.3)).lerp(mossB,Math.max(0,(m-.42)*1.7));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
 function step(dt){let r=rainfall/100,s=sunlight/100,t=temp;let evap=(.0007+s*.002+Math.max(0,t-18)*.00008);let rainIn=r*.004;let target=.2+r*.72-s*.22;moisture=THREE.MathUtils.clamp(moisture+(rainIn-evap)*dt*5,5,100);humidity=THREE.MathUtils.clamp(humidity+((moisture*.72+rainfall*.35)/100*100-humidity)*dt*.035,12,100);age+=dt*.012;
