@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="scene"></div>
-<header class="top"><div class="brand"><div class="eyebrow">A small living world · No. 001</div><h1>Moss Garden</h1><p>A real Kansas landscape shaped by water, erosion, sediment, and moss.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
+<header class="top"><div class="brand"><div class="eyebrow">World atlas · One continuous living planet</div><h1>Moss Garden</h1><p>One connected world of mountains, rivers, forests, deserts, ice, and moss.</p></div><div class="live"><span class="dot"></span><span id="status">ECOSYSTEM ACTIVE</span></div></header>
 <section class="panel stats"><h2 class="panel-title">The living ground</h2>
 <div class="metric"><span class="metric-label">Moss coverage</span><span class="metric-value" id="coverage">0.0%</span></div><div class="bar"><span id="coverageBar"></span></div>
 <div class="metric"><span class="metric-label">Soil moisture</span><span class="metric-value" id="moisture">68%</span></div><div class="bar"><span id="moistureBar"></span></div>
@@ -36,7 +36,7 @@
 <div class="buttons"><button id="pause">Ⅱ Pause</button><button id="rainNow">＋ Rain</button><button id="reset">↺ Reset</button></div>
 </section>
 <div class="note" id="note"></div>
-<footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer · Watch rain carve channels and move sediment</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Moss</span><span class="key"><i class="swatch" style="background:#665b48"></i>Earth</span><span class="key"><i class="swatch" style="background:#638c91"></i>Water</span></div></footer>
+<footer class="bottom"><div class="hint">Drag to explore · Scroll to move closer · Watch rain carve channels and move sediment</div><div class="legend"><span class="key"><i class="swatch" style="background:#78975d"></i>Forest</span><span class="key"><i class="swatch" style="background:#b59a61"></i>Desert</span><span class="key"><i class="swatch" style="background:#c8d0c4"></i>Polar</span><span class="key"><i class="swatch" style="background:#638c91"></i>Ocean</span></div></footer>
 <script type="module">
 import * as THREE from 'three';
 import {fromArrayBuffer} from 'https://cdn.jsdelivr.net/npm/geotiff@2.1.3/+esm';
@@ -46,23 +46,56 @@ const root=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#9aab9a');scene.fog=new THREE.FogExp2('#9aab9a',.0009);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,5000);camera.position.set(750,480,820);
-const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1,0);orbit.enableDamping=true;orbit.autoRotate=false;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=35;orbit.maxDistance=2200;
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,12000);camera.position.set(1550,1120,1700);
+const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,8,0);orbit.enableDamping=true;orbit.autoRotate=false;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=35;orbit.maxDistance=6500;
 scene.add(new THREE.HemisphereLight('#e1ead5','#45483b',2.0));
-const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-700;sunLight.shadow.camera.right=700;sunLight.shadow.camera.top=700;sunLight.shadow.camera.bottom=-700;scene.add(sunLight);
+const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-1900;sunLight.shadow.camera.right=1900;sunLight.shadow.camera.top=1900;sunLight.shadow.camera.bottom=-1900;scene.add(sunLight);
 const fill=new THREE.DirectionalLight('#a8c8bf',.7);fill.position.set(20,15,-20);scene.add(fill);
-const W=1100,N=220,verts=(N+1)*(N+1),positions=new Float32Array(verts*3),colors=new Float32Array(verts*3),cover=new Float32Array(verts),moist=new Float32Array(verts),suitable=new Float32Array(verts),normals=new Float32Array(verts*3),indices=[];
+const W=3600,N=300,verts=(N+1)*(N+1),positions=new Float32Array(verts*3),colors=new Float32Array(verts*3),cover=new Float32Array(verts),moist=new Float32Array(verts),suitable=new Float32Array(verts),normals=new Float32Array(verts*3),indices=[];
 const earth=new THREE.Color('#665b49'),dryEarth=new THREE.Color('#81735b'),mossA=new THREE.Color('#587b43'),mossB=new THREE.Color('#91a966'),stone=new THREE.Color('#77796b');
 function hash(x,z){let n=Math.sin(x*127.1+z*311.7)*43758.5453;return n-Math.floor(n)}
 function noise(x,z){let ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);return THREE.MathUtils.lerp(THREE.MathUtils.lerp(hash(ix,iz),hash(ix+1,iz),fx),THREE.MathUtils.lerp(hash(ix,iz+1),hash(ix+1,iz+1),fx),fz)}
 let demHeights=null,realTerrainLoaded=false;
-function proceduralHeightAt(x,z){let hills=9*Math.sin(x*.0019)*Math.cos(z*.0016)+5*Math.sin(z*.0031+x*.0011)+2.5*Math.cos(x*.0042-z*.0027);return hills+noise(x*.028,z*.028)*2.5}
+function proceduralHeightAt(x,z){
+ const n1=noise(x*.0018+31,z*.0018-17),n2=noise(x*.005+80,z*.005+12),n3=noise(x*.018-4,z*.018+90);
+ const continentA=1-Math.pow(x/1500,2)-Math.pow(z/1320,2);
+ const continentB=1-Math.pow((x-1180)/650,2)-Math.pow((z+850)/760,2);
+ const continentC=1-Math.pow((x+1330)/520,2)-Math.pow((z-850)/640,2);
+ const land=Math.max(continentA,continentB,continentC)+(n1-.5)*.62;
+ if(land<0)return -34+land*24+n2*3;
+ const edge=Math.min(1,land*2.2),westRidge=Math.exp(-Math.pow((x+850)/250,2)),eastRidge=Math.exp(-Math.pow((x-430)/310,2));
+ const mountain=westRidge*(24+18*n2)+eastRidge*(16+22*n3);
+ const latitude=Math.abs(z)/(W*.5);
+ const riverLine= Math.sin(x*.0022)*145+Math.sin(x*.006)*38;
+ const riverValley=Math.exp(-Math.pow((z-riverLine)/38,2))*-8;
+ const hills=(n2-.45)*17+(n3-.5)*7+Math.sin(x*.003+z*.001)*3;
+ const plateau=Math.max(0,land-.35)*12;
+ return 3+edge*(mountain+plateau+hills+riverValley)+(1-edge)*-2+Math.max(0,latitude-.72)*5;
+}
 function heightAt(x,z){
- if(!demHeights)return proceduralHeightAt(x,z);
- const gx=THREE.MathUtils.clamp((x/W+.5)*N,0,N),gz=THREE.MathUtils.clamp((z/W+.5)*N,0,N);
+ const macro=proceduralHeightAt(x,z);
+ // Keep the measured Lawrence elevation pattern as a detailed local patch in the larger world.
+ if(!demHeights||Math.abs(x)>550||Math.abs(z)>550)return macro;
+ const gx=THREE.MathUtils.clamp((x/1100+.5)*N,0,N),gz=THREE.MathUtils.clamp((z/1100+.5)*N,0,N);
  const x0=Math.floor(gx),z0=Math.floor(gz),x1=Math.min(N,x0+1),z1=Math.min(N,z0+1),fx=gx-x0,fz=gz-z0;
  const a=demHeights[(N-z0)*(N+1)+x0],b=demHeights[(N-z0)*(N+1)+x1],c=demHeights[(N-z1)*(N+1)+x0],d=demHeights[(N-z1)*(N+1)+x1];
- return (a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz;
+ const detail=(a*(1-fx)+b*fx)*(1-fz)+(c*(1-fx)+d*fx)*fz;
+ const fade=1-THREE.MathUtils.smoothstep(Math.max(Math.abs(x),Math.abs(z)),390,550);
+ return macro+(detail-demHeights[0])*.7*fade;
+}
+function biomeColorAt(x,z,h){
+ const latitude=Math.abs(z)/(W*.5),wet=noise(x*.0017+220,z*.0017-140),season=noise(x*.0007-50,z*.0007+310);
+ if(h<0)return new THREE.Color('#273f50');
+ if(h>49)return new THREE.Color('#aeb5ad').lerp(new THREE.Color('#e4e6d8'),Math.min(1,(h-49)/35));
+ if(latitude>.83)return new THREE.Color('#c8d0c4');
+ if(latitude>.68)return new THREE.Color('#8c9a80');
+ if(h>27)return new THREE.Color('#7d806b');
+ if(latitude>.49)return new THREE.Color('#536b4b');
+ if(wet>.67&&latitude<.55)return new THREE.Color('#386a48');
+ if(wet<.32&&latitude<.7)return new THREE.Color('#b59a61');
+ if(wet<.44)return new THREE.Color('#92905c');
+ if(latitude<.23)return new THREE.Color('#52734b');
+ return new THREE.Color('#6e8759').lerp(new THREE.Color('#8b9a64'),season*.35);
 }
 async function loadRealTerrain(){
  try{
@@ -83,7 +116,7 @@ async function loadRealTerrain(){
 }
 await loadRealTerrain();
 function idx(x,z){return z*(N+1)+x}
-for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let px=(x/N-.5)*W,pz=(z/N-.5)*W,i=idx(x,z),h=heightAt(px,pz);positions[i*3]=px;positions[i*3+1]=h;positions[i*3+2]=pz;let slope=Math.min(1,Math.abs(heightAt(px+.3,pz)-heightAt(px-.3,pz))+Math.abs(heightAt(px,pz+.3)-heightAt(px,pz-.3)));suitable[i]=Math.max(.08,1-slope*1.5);moist[i]=.58+noise(px*.09+50,pz*.09+50)*.22;cover[i]=Math.max(0,(noise(px*.23+8,pz*.23+4)-.58)*.12);let c=earth.clone().lerp(dryEarth,noise(px*.12,pz*.12)*.3);colors.set([c.r,c.g,c.b],i*3);if(x<N&&z<N){let a=idx(x,z),b=idx(x+1,z),c1=idx(x,z+1),d=idx(x+1,z+1);indices.push(a,c1,b,b,c1,d)}}
+for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let px=(x/N-.5)*W,pz=(z/N-.5)*W,i=idx(x,z),h=heightAt(px,pz);positions[i*3]=px;positions[i*3+1]=h;positions[i*3+2]=pz;let slope=Math.min(1,Math.abs(heightAt(px+.3,pz)-heightAt(px-.3,pz))+Math.abs(heightAt(px,pz+.3)-heightAt(px,pz-.3)));suitable[i]=Math.max(.08,1-slope*1.5);moist[i]=.58+noise(px*.09+50,pz*.09+50)*.22;cover[i]=Math.max(0,(noise(px*.23+8,pz*.23+4)-.58)*.12);let c=biomeColorAt(px,pz,h);colors.set([c.r,c.g,c.b],i*3);if(x<N&&z<N){let a=idx(x,z),b=idx(x+1,z),c1=idx(x,z+1),d=idx(x+1,z+1);indices.push(a,c1,b,b,c1,d)}}
 // Start with irregular moss colonies. Each colony has a soft, broken edge.
 const colonies=[];
 for(let c=0;c<190;c++){
@@ -137,9 +170,9 @@ const waterMat=new THREE.MeshStandardMaterial({color:'#648eaa',roughness:.2,meta
 const waterDepth=new Float32Array(verts),waterDelta=new Float32Array(verts),sediment=new Float32Array(verts),sedimentDelta=new Float32Array(verts),waterSurface=new THREE.InstancedMesh(new THREE.PlaneGeometry(W/N*.96,W/N*.96),waterMat,verts);
 waterSurface.instanceMatrix.setUsage(THREE.DynamicDrawUsage);waterSurface.frustumCulled=false;scene.add(waterSurface);
 const waterDummy=new THREE.Object3D(),waterBlue=new THREE.Color('#648eaa'),siltBrown=new THREE.Color('#80664b'),waterTint=new THREE.Color();
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-80;floor.receiveShadow=true;scene.add(floor);
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:'#31596a',roughness:.34,metalness:.08,transparent:true,opacity:.94}));ocean.rotation.x=-Math.PI/2;ocean.position.y=0;scene.add(ocean);\nconst floor=new THREE.Mesh(new THREE.PlaneGeometry(10000,10000),new THREE.MeshStandardMaterial({color:'#27352b',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-85;floor.receiveShadow=true;scene.add(floor);
 let rainfall=35,sunlight=42,temp=18,speed=1,paused=false,age=0,moisture=68,humidity=78,lastCoverage=0,growth=0,uiTimer=0;
-function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i];let mottling=.78+.22*noise(positions[i*3]*1.9+cover[i]*7,positions[i*3+2]*1.9);m*=mottling;col.copy(earth).lerp(dryEarth,1-dry).lerp(mossA,Math.min(1,m*3.1)).lerp(mossB,Math.max(0,(m-.3)*2.0));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
+function updateColors(){let col=new THREE.Color();for(let i=0;i<verts;i++){let m=cover[i],dry=moist[i],x=positions[i*3],z=positions[i*3+2],base=biomeColorAt(x,z,positions[i*3+1]);let mottling=.78+.22*noise(x*1.9+cover[i]*7,z*1.9);m*=mottling;col.copy(base).lerp(earth,Math.min(.38,(1-dry)*.32)).lerp(mossA,Math.min(.82,m*2.4)).lerp(mossB,Math.max(0,(m-.3)*1.5));let p=i*3;colors[p]=col.r;colors[p+1]=col.g;colors[p+2]=col.b}geo.attributes.color.needsUpdate=true}
 function step(dt){let r=rainfall/100,s=sunlight/100,t=temp;let evap=(.0007+s*.002+Math.max(0,t-18)*.00008);let rainIn=r*.004;let target=.2+r*.72-s*.22;moisture=THREE.MathUtils.clamp(moisture+(rainIn-evap)*dt*5,5,100);humidity=THREE.MathUtils.clamp(humidity+((moisture*.72+rainfall*.35)/100*100-humidity)*dt*.035,12,100);age+=dt*.012;
 const nextCover=new Float32Array(verts);for(let z=0;z<=N;z++)for(let x=0;x<=N;x++){let i=idx(x,z);moist[i]=THREE.MathUtils.clamp(moist[i]+(target-moist[i])*.0009*dt*60+(r*.002-evap*.5)*dt,0,1);let wet=Math.max(0,1-Math.abs(moist[i]-.68)/.68),thermal=Math.max(0,1-Math.abs(t-17)/25),light=Math.max(.12,1-s*.75),env=wet*thermal*light*suitable[i];let neighbor=0,count=0;if(x>0){neighbor=Math.max(neighbor,cover[i-1]);count++}if(x<N){neighbor=Math.max(neighbor,cover[i+1]);count++}if(z>0){neighbor=Math.max(neighbor,cover[i-(N+1)]);count++}if(z<N){neighbor=Math.max(neighbor,cover[i+(N+1)]);count++}let edgeNoise=.72+.28*noise(positions[i*3]*1.8+age,positions[i*3+2]*1.8);let grow=.000045*env*dt*60;let spread=.00042*neighbor*env*edgeNoise*dt*60;let competition=cover[i]*.000025*dt*60;nextCover[i]=THREE.MathUtils.clamp(cover[i]+grow*(1-cover[i])+spread*(1-cover[i])-competition,0,.98)}cover.set(nextCover)
 let total=0;for(let i=0;i<verts;i++)total+=cover[i];let pct=total/verts*100;growth=(pct-lastCoverage)/Math.max(dt,.001)*.08;lastCoverage=pct;
