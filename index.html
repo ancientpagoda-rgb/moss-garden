@@ -46,7 +46,7 @@ const root=document.querySelector('#scene');
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#9aab9a');scene.fog=new THREE.FogExp2('#9aab9a',.0009);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,300);camera.position.set(750,480,820);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,5000);camera.position.set(750,480,820);
 const orbit=new OrbitControls(camera,renderer.domElement);orbit.target.set(0,1,0);orbit.enableDamping=true;orbit.autoRotate=false;orbit.dampingFactor=.055;orbit.maxPolarAngle=Math.PI*.48;orbit.minDistance=35;orbit.maxDistance=2200;
 scene.add(new THREE.HemisphereLight('#e1ead5','#45483b',2.0));
 const sunLight=new THREE.DirectionalLight('#fff0d4',2.7);sunLight.position.set(-25,38,18);sunLight.castShadow=true;sunLight.shadow.mapSize.set(2048,2048);sunLight.shadow.camera.left=-700;sunLight.shadow.camera.right=700;sunLight.shadow.camera.top=700;sunLight.shadow.camera.bottom=-700;scene.add(sunLight);
